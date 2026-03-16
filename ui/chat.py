@@ -1,17 +1,17 @@
 """
 聊天界面组件
 
-提供主要的聊天交互界面
+提供主要的聊天交互界面（支持API调用）
 """
 import streamlit as st
 from typing import Dict, Any
 
 from ui.session import (
     get_current_session_id,
-    get_agent_chain,
     add_message_to_session,
     get_session_messages
 )
+from frontend.api_client import get_api_client
 
 
 def render_chat():
@@ -65,19 +65,40 @@ def render_chat():
         log(f"[处理] 🔒 开始处理查询: {pending_query} (ID: {processing_id})")
 
         try:
-            # 获取 Agent 链（不在 spinner 中）
-            log(f"[处理] 准备获取 Agent 链")
-            agent_chain = get_agent_chain()
-            log(f"[处理] Agent 链获取成功")
+            # 调用FastAPI后端
+            log(f"[处理] 准备调用FastAPI后端")
+            api_client = get_api_client()
+            log(f"[处理] API客户端获取成功")
 
-            # 调用 LLM 处理查询
-            log(f"[处理] 调用 LLM 处理查询")
-            response = agent_chain.chat(pending_query, session_id)
-            log(f"[处理] 查询处理完成，回答长度: {len(response)} 字符")
+            # 调用API处理查询
+            log(f"[处理] 调用API处理查询")
+            api_response = api_client.chat(pending_query, session_id)
+            log(f"[处理] API查询处理完成")
 
-            # 添加助手响应到会话（添加诊断日志）
+            # 提取响应和元数据
+            response = api_response.get("response", "")
+            metadata = api_response.get("metadata", {})
+            processing_mode = api_response.get("processing_mode", "unknown")
+            doc_sources = api_response.get("doc_sources", [])
+            query_type = api_response.get("query_type", "")
+            current_phase = api_response.get("current_phase", "")
+
+            log(f"[处理] 响应长度: {len(response)} 字符")
+            log(f"[处理] 处理模式: {processing_mode}")
+            log(f"[处理] 查询类型: {query_type}")
+
+            # 添加助手响应到会话（带完整元数据）
             log(f"[处理] 准备添加助手回答到会话...")
-            add_message_to_session(session_id, "assistant", response)
+            add_message_to_session(
+                session_id,
+                "assistant",
+                response,
+                processing_metadata=metadata,
+                processing_mode=processing_mode,
+                doc_sources=doc_sources,
+                query_type=query_type,
+                current_phase=current_phase
+            )
             log(f"[处理] 已成功添加助手回答到会话")
 
         except Exception as e:
@@ -204,13 +225,16 @@ def render_assistant_message(message: Dict[str, Any]):
     processing_time = message.get("processing_time")
     layer = message.get("layer")
     sources = message.get("sources")
+    processing_mode = message.get("processing_mode")
+    doc_sources = message.get("doc_sources", [])
+    processing_metadata = message.get("processing_metadata", {})
 
     with st.chat_message("assistant", avatar="🤖"):
         st.markdown(content)
 
         # 显示元数据
-        if timestamp or processing_time or layer:
-            metadata_cols = st.columns(3)
+        if timestamp or processing_time or layer or processing_mode:
+            metadata_cols = st.columns(4)
 
             with metadata_cols[0]:
                 if timestamp:
@@ -219,25 +243,49 @@ def render_assistant_message(message: Dict[str, Any]):
             with metadata_cols[1]:
                 if processing_time:
                     st.caption(f"⏱️ {processing_time:.2f}s")
+                elif processing_mode:
+                    # 显示处理模式
+                    mode_names = {
+                        "reactive": "⚡ 快速响应",
+                        "deliberative": "🧠 深度思考",
+                        "batch": "📦 批量处理"
+                    }
+                    st.caption(mode_names.get(processing_mode, processing_mode))
 
             with metadata_cols[2]:
-                if layer:
+                if doc_sources:
+                    st.caption(f"📄 {len(doc_sources)} 个文档")
+
+            with metadata_cols[3]:
+                if processing_metadata and "report_filepath" in processing_metadata:
+                    st.caption("📊 报告已生成")
+
+                # 如果有旧的layer字段，也显示
+                if layer and not processing_mode:
                     layer_names = {
                         "reactive": "⚡ 快速响应",
                         "deliberative": "🧠 深度思考"
                     }
                     st.caption(layer_names.get(layer, layer))
 
-        # 显示来源
-        if sources:
+        # 显示文档来源（优先使用doc_sources）
+        sources_to_show = doc_sources if doc_sources else sources
+        if sources_to_show:
             with st.expander("📚 参考来源"):
-                for i, source in enumerate(sources, 1):
+                for i, source in enumerate(sources_to_show[:10], 1):  # 最多显示10个
                     if isinstance(source, dict):
                         st.markdown(f"**{i}.** {source.get('filename', 'Unknown')}")
                         if source.get('page'):
                             st.caption(f"页码: {source['page']}")
                     else:
                         st.markdown(f"**{i}.** {source}")
+                if len(sources_to_show) > 10:
+                    st.caption(f"... 还有 {len(sources_to_show) - 10} 个文档")
+
+        # 显示报告路径（如果有）
+        if processing_metadata and "report_filepath" in processing_metadata:
+            report_path = processing_metadata["report_filepath"]
+            st.info(f"📊 分析报告已生成: `{report_path}`")
 
 
 def format_timestamp(timestamp: str) -> str:

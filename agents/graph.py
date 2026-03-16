@@ -3,6 +3,8 @@ LangGraph工作流构建
 
 创建保险智能问答的LangGraph工作流
 参考：hybrid_wealth_advisor_langgraph.py 第497-545行
+
+优化：集成记忆压缩节点
 """
 from typing import Dict, Any
 from langgraph.graph import StateGraph, END
@@ -15,6 +17,7 @@ from agents.nodes import (
     analyze_node,
     recommend_node,
 )
+from agents.nodes.memory_compress import memory_compress_node
 from utils.logger import setup_logging, log
 
 logger = setup_logging()
@@ -43,17 +46,22 @@ def create_insurance_qa_workflow():
     """
     创建保险问答LangGraph工作流
 
-    工作流结构：
-    1. coordinator (协调层) - 评估查询类型和复杂度
+    工作流结构（优化后）：
+    1. memory_compress (记忆压缩) - 压缩长对话历史
+    2. coordinator (协调层) - 评估查询类型和复杂度
        ├─ reactive (快速响应) - 处理简单查询
        └─ collect_data (数据收集) - 深度分析流程
           ├─ analyze (深度分析)
           └─ recommend (建议生成)
 
+    优化内容：
+    - 添加记忆压缩节点防止长对话token超限
+    - 集成智能重试+降级机制
+
     Returns:
         编译后的StateGraph
     """
-    log("[工作流] 创建保险问答LangGraph工作流")
+    log("[工作流] 创建保险问答LangGraph工作流（优化版）")
 
     # 创建状态图
     workflow = StateGraph(InsuranceQAState)
@@ -61,19 +69,29 @@ def create_insurance_qa_workflow():
     # ============================================================
     # 添加节点
     # ============================================================
+    # 新增：记忆压缩节点
+    workflow.add_node("memory_compress", memory_compress_node)
+
+    # 原有节点
     workflow.add_node("coordinator", coordinator_node)
     workflow.add_node("reactive", reactive_node)
     workflow.add_node("collect_data", collect_data_node)
     workflow.add_node("analyze", analyze_node)
     workflow.add_node("recommend", recommend_node)
 
-    log("[工作流] 已添加5个节点")
+    log("[工作流] 已添加6个节点（含记忆压缩）")
 
     # ============================================================
-    # 设置入口点
+    # 设置入口点为记忆压缩
     # ============================================================
-    workflow.set_entry_point("coordinator")
-    log("[工作流] 入口点: coordinator")
+    workflow.set_entry_point("memory_compress")
+    log("[工作流] 入口点: memory_compress")
+
+    # ============================================================
+    # 添加固定路径边：记忆压缩 → 协调层
+    # ============================================================
+    workflow.add_edge("memory_compress", "coordinator")
+    log("[工作流] 添加边: memory_compress → coordinator")
 
     # ============================================================
     # 添加条件分支：根据处理模式路由

@@ -17,7 +17,7 @@ class APIClient:
     """FastAPI客户端"""
 
     def __init__(self, base_url: str = None):
-        self.base_url = base_url or f"http://{settings.app_host}:{settings.app_port}"
+        self.base_url = base_url or f"http://{settings.api_host}:{settings.app_port}"
 
     def chat(self, query: str, session_id: str = "default") -> Dict[str, Any]:
         """
@@ -49,7 +49,7 @@ class APIClient:
         Yields:
             流式响应数据
         """
-        url = f"ws://{settings.app_host}:{settings.app_port}/api/chat/stream"
+        url = f"ws://{settings.api_host}:{settings.app_port}/api/chat/stream"
 
         async with websockets.connect(url) as websocket:
             # 发送查询

@@ -221,3 +221,51 @@ def create_chunks(directory: str = None) -> List[Any]:
         List[Any]: 分块后的文档
     """
     return load_and_chunk_documents(directory)
+
+
+# 适配函数（用于FastAPI后端）
+def process_document(file_path: str) -> List[Any]:
+    """
+    适配函数：处理单个文档（加载+分块）
+
+    Args:
+        file_path: 文档文件路径
+
+    Returns:
+        List[Any]: 分块后的文档列表
+    """
+    try:
+        from llama_index.core import Document
+        from llama_index.core.readers import SimpleDirectoryReader
+    except ImportError as e:
+        raise ImportError(
+            f"无法导入 LlamaIndex 模块: {e}\n"
+            "请确保已安装: pip install llama-index-core"
+        )
+
+    path = Path(file_path)
+
+    if not path.exists():
+        raise ValueError(f"文件不存在: {file_path}")
+
+    if not path.is_file():
+        raise ValueError(f"路径不是文件: {file_path}")
+
+    # 从文件名判断文件类型
+    file_ext = path.suffix.lower()
+    if file_ext not in SUPPORTED_FILE_TYPES:
+        raise ValueError(f"不支持的文件类型: {file_ext}")
+
+    # 使用SimpleDirectoryReader加载单个文件
+    reader = SimpleDirectoryReader(
+        input_files=[file_path],
+        recursive=False,
+    )
+
+    documents = reader.load_data()
+    print(f"[加载文档] 从 {file_path} 加载了 {len(documents)} 个文档")
+
+    # 分块处理
+    chunks = chunk_documents(documents)
+
+    return chunks

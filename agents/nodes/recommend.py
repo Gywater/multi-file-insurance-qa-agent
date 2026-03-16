@@ -3,16 +3,112 @@
 
 根据深入分析结果提供最终建议
 参考：hybrid_wealth_advisor_langgraph.py 第456-494行
+
+优化：
+- 集成智能重试+降级的三层策略
+- 异步报告生成（不阻塞用户响应）
 """
 from typing import Dict, Any
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 
 from agents.state import InsuranceQAState
 from agents.langchain_integration import create_llm
 from utils.logger import setup_logging, log
+from utils.retry_handler import llm_call_with_retry
 
 logger = setup_logging()
+
+# 全局线程池（用于异步执行报告生成）
+_report_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="report_generator")
+
+
+# ============================================================
+# 异步报告生成函数
+# ============================================================
+
+async def generate_report_async(report_params: Dict[str, Any]) -> str:
+    """
+    异步生成报告（在后台线程池中执行）
+
+    Args:
+        report_params: 报告生成参数
+
+    Returns:
+        报告文件路径
+    """
+    from tools.report_tool import generate_report
+
+    loop = asyncio.get_event_loop()
+    return await loop.run_in_executor(
+        _report_executor,
+        lambda: generate_report.invoke(report_params)
+    )
+
+
+def submit_report_generation_async(
+    question: str,
+    answer: str,
+    sources: list
+) -> str:
+    """
+    提交异步报告生成任务（非阻塞）
+
+    Args:
+        question: 用户问题
+        answer: AI回答
+        sources: 文档来源列表
+
+    Returns:
+        任务ID（用于追踪）
+    """
+    import uuid
+    task_id = str(uuid.uuid4())[:8]
+
+    async def _run_and_log():
+        try:
+            log(f"[报告任务-{task_id}] 开始异步生成...")
+
+            report_params = {
+                "question": question,
+                "answer": answer,
+                "sources": sources,
+                "output_format": "markdown",
+                "filename": None  # 自动生成文件名
+            }
+
+            result = await generate_report_async(report_params)
+
+            # 提取报告路径
+            report_filepath = result.split(": ")[1].split("\n")[0]
+
+            log(f"[报告任务-{task_id}] 报告生成完成: {report_filepath}")
+
+            return report_filepath
+
+        except Exception as e:
+            log(f"[报告任务-{task_id}] 报告生成失败: {e}")
+            return None
+
+    # 创建异步任务
+    try:
+        loop = asyncio.get_event_loop()
+        asyncio.create_task(_run_and_log())
+    except RuntimeError:
+        # 如果没有运行中的事件循环，在新线程中运行
+        import threading
+        thread = threading.Thread(
+            target=lambda: asyncio.run(_run_and_log()),
+            daemon=True,
+            name=f"report_task_{task_id}"
+        )
+        thread.start()
+
+    log(f"[报告任务-{task_id}] 已提交到后台执行")
+
+    return task_id
 
 
 # 建议生成Prompt模板
@@ -64,6 +160,11 @@ def recommend_node(state: InsuranceQAState) -> InsuranceQAState:
     2. 组织成结构化、易读的文本
     3. 提供可操作的建议
 
+    优化：集成智能重试+降级的三层策略
+    - 网络错误：自动重试（最多2次，指数退避）
+    - API错误：直接降级
+    - 重试失败：使用降级响应
+
     Args:
         state: 当前状态
 
@@ -72,14 +173,19 @@ def recommend_node(state: InsuranceQAState) -> InsuranceQAState:
     """
     log(f"[建议生成] 生成建议: {state['user_query'][:50]}...")
 
+    # ============================================================
+    # 准备元数据（记录重试信息）
+    # ============================================================
+    metadata = state.get("processing_metadata", {})
+
     try:
         # 确保分析结果已存在
-        if "analysis" not in state.get("processing_metadata", {}):
+        if "analysis" not in metadata:
             log(f"[建议生成] 缺少分析结果")
             # 如果没有分析结果，使用检索文档直接生成
             return _generate_response_without_analysis(state)
 
-        analysis = state["processing_metadata"]["analysis"]
+        analysis = metadata["analysis"]
         log(f"[建议生成] 基于分析结果生成建议")
 
         # 准备分析结果文本
@@ -96,53 +202,138 @@ def recommend_node(state: InsuranceQAState) -> InsuranceQAState:
 {chr(10).join(f"- {risk}" for risk in analysis.get('risk_warnings', []))}
 """
 
-        # 调用LLM生成建议
+        # ============================================================
+        # 使用重试机制调用LLM
+        # ============================================================
         llm = create_llm(temperature=0.3)
         prompt = ChatPromptTemplate.from_template(RECOMMENDATION_PROMPT)
         chain = prompt | llm | StrOutputParser()
 
-        response = chain.invoke({
-            "user_query": state["user_query"],
-            "analysis_results": analysis_text
-        })
+        # 使用重试包装器
+        try:
+            response = llm_call_with_retry(
+                chain.invoke,
+                {
+                    "user_query": state["user_query"],
+                    "analysis_results": analysis_text
+                },
+                max_retries=2
+            )
+
+            # 记录成功信息
+            metadata["llm_retry_count"] = 0
+            metadata["llm_call_success"] = True
+
+        except Exception as llm_error:
+            # LLM调用失败，记录错误并降级
+            error_msg = str(llm_error)
+            error_type = type(llm_error).__name__
+
+            log(f"[WARNING] LLM调用失败({error_type}): {error_msg}")
+
+            # 检查是否是可重试错误
+            is_retryable = any(keyword in error_msg.lower() for keyword in [
+                "connection", "timeout", "network", "temporary",
+                "连接", "超时", "网络", "临时"
+            ])
+
+            if is_retryable:
+                log(f"[WARNING] 检测到可重试错误，但重试已耗尽，启用降级")
+                metadata["llm_retry_exhausted"] = True
+            else:
+                log(f"[WARNING] 检测到不可重试错误，直接降级")
+                metadata["llm_non_retryable_error"] = True
+
+            metadata["llm_call_success"] = False
+            metadata["llm_error_type"] = error_type
+            metadata["llm_error_message"] = error_msg
+
+            # 降级处理：尝试使用简化prompt重新生成
+            log(f"[建议生成] 尝试降级处理...")
+            return _generate_response_without_analysis(state, error_msg)
 
         log(f"[建议生成] 建议生成完成，长度: {len(response)} 字")
 
-        # 更新状态
+        # ============================================================
+        # 如果是分析性查询，异步生成报告（不阻塞响应）
+        # ============================================================
+        if state.get("processing_mode") == "deliberative":
+            try:
+                log(f"[建议生成] 启动异步报告生成...")
+
+                # 提交异步报告生成任务（非阻塞）
+                task_id = submit_report_generation_async(
+                    question=state["user_query"],
+                    answer=response,
+                    sources=state.get("doc_sources", [])
+                )
+
+                # 记录异步任务信息（不等待完成）
+                metadata["report_generation_async"] = True
+                metadata["report_generation_status"] = "pending"
+                metadata["report_task_id"] = task_id
+                metadata["report_generation_started"] = True
+
+                log(f"[建议生成] 异步报告生成任务已提交 (ID: {task_id})")
+                log(f"[建议生成] 用户响应已返回，报告在后台生成中...")
+
+            except Exception as e:
+                log(f"[WARNING] 异步报告生成启动失败: {e}")
+                metadata["report_generation_failed"] = True
+                metadata["report_error"] = str(e)
+                metadata["report_generation_async"] = False
+
+        # 更新状态（立即返回，不等待报告生成）
         return {
             **state,
             "response": response,
-            "current_phase": "recommendation_completed"
+            "current_phase": "recommendation_completed",
+            "processing_metadata": metadata
         }
 
     except Exception as e:
-        log(f"[建议生成] 失败: {e}")
+        # 意外错误：最终降级
+        log(f"[ERROR] 建议生成失败: {e}")
         import traceback
         traceback.print_exc()
 
-        # 降级处理：直接返回检索结果
+        metadata["unexpected_error"] = True
+        metadata["unexpected_error_message"] = str(e)
+
+        # 最终降级：返回友好的错误响应
         return _generate_fallback_response(state, str(e))
 
 
-def _generate_response_without_analysis(state: InsuranceQAState) -> InsuranceQAState:
+def _generate_response_without_analysis(
+    state: InsuranceQAState,
+    fallback_reason: str = None
+) -> InsuranceQAState:
     """
-    在没有分析结果的情况下直接生成响应
+    在没有分析结果的情况下直接生成响应（降级处理）
 
     Args:
         state: 当前状态
+        fallback_reason: 降级原因（可选）
 
     Returns:
         更新后的状态
     """
-    log(f"[建议生成] 直接基于检索结果生成响应")
+    if fallback_reason:
+        log(f"[建议生成] 降级处理: {fallback_reason}")
+    else:
+        log(f"[建议生成] 直接基于检索结果生成响应")
+
+    metadata = state.get("processing_metadata", {})
 
     try:
         # 准备检索结果
         if not state.get("retrieved_docs"):
+            metadata["fallback_reason"] = "no_docs"
             return {
                 **state,
                 "response": "抱歉，没有找到相关信息来回答您的问题。",
-                "current_phase": "recommendation_completed"
+                "current_phase": "recommendation_completed",
+                "processing_metadata": metadata
             }
 
         # 简化Prompt，直接生成回答
@@ -165,16 +356,34 @@ def _generate_response_without_analysis(state: InsuranceQAState) -> InsuranceQAS
         prompt = ChatPromptTemplate.from_template(simplified_prompt)
         chain = prompt | llm | StrOutputParser()
 
-        response = chain.invoke({
-            "user_query": state["user_query"],
-            "retrieved_docs": context
-        })
+        # 降级调用也使用重试机制（但只重试1次，更快响应）
+        try:
+            response = llm_call_with_retry(
+                chain.invoke,
+                {
+                    "user_query": state["user_query"],
+                    "retrieved_docs": context
+                },
+                max_retries=1
+            )
 
-        return {
-            **state,
-            "response": response,
-            "current_phase": "recommendation_completed"
-        }
+            metadata["fallback_success"] = True
+            if fallback_reason:
+                metadata["fallback_reason"] = fallback_reason
+
+            return {
+                **state,
+                "response": response,
+                "current_phase": "recommendation_completed",
+                "processing_metadata": metadata
+            }
+
+        except Exception as e:
+            # 降级也失败，使用最终fallback
+            log(f"[WARNING] 降级处理也失败: {e}")
+            metadata["fallback_failed"] = True
+            metadata["fallback_error"] = str(e)
+            return _generate_fallback_response(state, f"初始错误: {fallback_reason}; 降级错误: {e}")
 
     except Exception as e:
         return _generate_fallback_response(state, str(e))

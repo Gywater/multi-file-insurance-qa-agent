@@ -375,3 +375,14 @@ def update_file_record(file_name: str, chunk_count: int = 0) -> Dict[str, Any]:
 def save_manifest() -> None:
     """便捷函数：保存 manifest"""
     get_manifest_manager().save_manifest()
+
+
+# 适配函数（用于FastAPI后端）
+def load_manifest() -> Dict[str, Any]:
+    """
+    适配函数：加载manifest（返回完整数据）
+
+    Returns:
+        Dict: manifest数据
+    """
+    return get_manifest_manager().manifest

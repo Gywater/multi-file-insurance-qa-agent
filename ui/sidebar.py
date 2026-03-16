@@ -1,7 +1,7 @@
 """
 侧边栏组件
 
-包含会话列表、设置等
+包含会话列表、API状态、文档管理等
 """
 import streamlit as st
 from pathlib import Path
@@ -16,6 +16,7 @@ from ui.session import (
     export_session,
     reset_session
 )
+from frontend.api_client import get_api_client
 
 
 def render_sidebar():
@@ -25,7 +26,88 @@ def render_sidebar():
         st.markdown("# 🛡️ 保险智能助手")
         st.markdown("---")
 
+        # ============================================================
+        # API状态部分
+        # ============================================================
+        st.markdown("### 🔌 API状态")
+
+        try:
+            api_client = get_api_client()
+
+            # 尝试健康检查
+            health = api_client.health_check()
+            st.success(f"✅ **API连接正常**")
+            st.caption(f"后端: {health.get('backend', 'FastAPI')}")
+
+            # 获取文档状态
+            doc_status = api_client.get_documents_status()
+            st.caption(f"📄 文档总数: **{doc_status.get('total_docs', 0)}**")
+
+            # 显示最后更新时间
+            last_updated = doc_status.get('last_updated', '')
+            if last_updated:
+                # 只显示日期部分
+                update_date = last_updated.split('T')[0] if 'T' in last_updated else last_updated[:10]
+                st.caption(f"🕐 最后更新: {update_date}")
+
+        except Exception as e:
+            st.error(f"❌ **API连接失败**")
+            st.caption(f"错误: {str(e)[:50]}...")
+            st.info("💡 请确保FastAPI后端正在运行")
+
+        st.markdown("---")
+
+        # ============================================================
+        # 文档管理部分
+        # ============================================================
+        st.markdown("### 📁 文档管理")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            if st.button("🔄 重载", use_container_width=True, help="重新加载文档"):
+                try:
+                    with st.spinner("正在重新加载..."):
+                        api_client = get_api_client()
+                        result = api_client.reload_documents(force=False)
+
+                    if result.get('success'):
+                        st.success(f"✅ 处理了 **{result.get('files_processed', 0)}** 个文件")
+
+                        # 显示错误（如果有）
+                        if result.get('errors'):
+                            with st.expander(f"⚠️ {len(result['errors'])} 个文件出错"):
+                                for error in result['errors'][:5]:
+                                    st.error(error)
+                                if len(result['errors']) > 5:
+                                    st.caption(f"... 还有 {len(result['errors']) - 5} 个错误")
+                    else:
+                        st.error(f"❌ 失败: {result.get('error', 'Unknown error')}")
+
+                except Exception as e:
+                    st.error(f"❌ 重载失败: {e}")
+
+        with col2:
+            if st.button("♻️ 重建", use_container_width=True, help="强制重建索引"):
+                try:
+                    with st.spinner("正在重建索引..."):
+                        api_client = get_api_client()
+                        result = api_client.reload_documents(force=True)
+
+                    if result.get('success'):
+                        st.success(f"✅ 重建完成")
+                        st.caption(f"处理了 **{result.get('files_processed', 0)}** 个文件")
+                    else:
+                        st.error(f"❌ 失败: {result.get('error', 'Unknown error')}")
+
+                except Exception as e:
+                    st.error(f"❌ 重建失败: {e}")
+
+        st.markdown("---")
+
+        # ============================================================
         # 会话管理
+        # ============================================================
         st.markdown("### 💬 会话管理")
 
         # 新建会话按钮

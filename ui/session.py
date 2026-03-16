@@ -111,14 +111,49 @@ def get_all_sessions() -> Dict[str, Dict[str, Any]]:
     return st.session_state.sessions
 
 
-def add_message_to_session(session_id: str, role: str, content: str):
-    """添加消息到会话"""
+def add_message_to_session(
+    session_id: str,
+    role: str,
+    content: str,
+    processing_metadata: Optional[Dict[str, Any]] = None,
+    processing_mode: Optional[str] = None,
+    doc_sources: Optional[List[str]] = None,
+    query_type: Optional[str] = None,
+    current_phase: Optional[str] = None
+):
+    """
+    添加消息到会话
+
+    Args:
+        session_id: 会话ID
+        role: 角色（"user" or "assistant"）
+        content: 消息内容
+        processing_metadata: 处理元数据（可选）
+        processing_mode: 处理模式（可选）
+        doc_sources: 文档来源列表（可选）
+        query_type: 查询类型（可选）
+        current_phase: 当前阶段（可选）
+    """
     if session_id in st.session_state.sessions:
         message = {
             "role": role,  # "user" or "assistant"
             "content": content,
             "timestamp": datetime.now().isoformat()
         }
+
+        # 添加元数据（仅限assistant消息）
+        if role == "assistant":
+            if processing_metadata:
+                message["processing_metadata"] = processing_metadata
+            if processing_mode:
+                message["processing_mode"] = processing_mode
+            if doc_sources:
+                message["doc_sources"] = doc_sources
+            if query_type:
+                message["query_type"] = query_type
+            if current_phase:
+                message["current_phase"] = current_phase
+
         st.session_state.sessions[session_id]["messages"].append(message)
 
 

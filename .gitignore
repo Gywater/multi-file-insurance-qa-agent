@@ -43,6 +43,8 @@ storage/index/*
 storage/reports/*
 !storage/reports/.gitkeep
 storage/manifest.json
+storage/elasticsearch/
+storage/conversations/*.json
 
 # Logs
 *.log
@@ -64,6 +66,4 @@ htmlcov/
 .ipynb_checkpoints/
 
 # Development tools
-dev/temp/*
-dev/scripts/*.bat
-!dev/README.md
+dev/*

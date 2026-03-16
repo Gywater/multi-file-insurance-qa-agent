@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     # ========================================
     app_host: str = Field(default="0.0.0.0", description="应用监听地址")
     app_port: int = Field(default=8000, description="应用监听端口")
+    api_host: str = Field(default="localhost", description="API客户端连接地址（前端连接后端使用）")
     debug: bool = Field(default=True, description="调试模式")
     log_level: str = Field(default="INFO", description="日志级别")
 

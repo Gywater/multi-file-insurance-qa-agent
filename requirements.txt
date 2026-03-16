@@ -9,6 +9,7 @@ langgraph>=0.2.0
 # LlamaIndex 生态
 # ========================================
 llama-index-core>=0.12.0
+llama-index-llms-dashscope>=0.2.0
 llama-index-embeddings-dashscope>=0.2.0
 llama-index-readers-file>=0.2.0
 llama-index-vector-stores-elasticsearch>=0.2.0

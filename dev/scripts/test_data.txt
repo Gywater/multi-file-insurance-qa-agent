@@ -1,128 +1,77 @@
-2026-03-12 05:34:22.923 "client.gatherUsageStats" is not a valid config option. If you previously had this config option set, it may have been removed.
+(venv) F:\AI project\Multi-file Intelligent Question Answering_Agent>set NO_PROXY=localhost,127.0.0.1,0.0.0.0
+
+(venv) F:\AI project\Multi-file Intelligent Question Answering_Agent>set HTTP_PROXY=
+
+(venv) F:\AI project\Multi-file Intelligent Question Answering_Agent>set HTTPS_PROXY=
+
+(venv) F:\AI project\Multi-file Intelligent Question Answering_Agent>streamlit run app.py
+2026-03-12 21:48:15.683 "client.gatherUsageStats" is not a valid config option. If you previously had this config option set, it may have been removed.
 
 Collecting usage statistics. To deactivate, set browser.gatherUsageStats to false.
 
 
   You can now view your Streamlit app in your browser.
 
-  URL: http://localhost:8501
+  Local URL: http://localhost:8501
+  Network URL: http://192.168.50.242:8501
+  External URL: http://61.141.175.5:8501
 
-2026-03-12 05:34:35 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
-2026-03-12 05:34:44 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
-2026-03-12 05:34:44 - insurance_qa - INFO - [输入] 用户输入: 重疾险和医疗险有什么区别？
-2026-03-12 05:34:44 - insurance_qa - INFO - [输入] 🔒 已设置处理锁 (ID: 1773264884.5598166)
-2026-03-12 05:34:44 - insurance_qa - INFO - [输入] 📝 已设置 processing_query: '重疾险和医疗险有什么区别？'
-2026-03-12 05:34:44 - insurance_qa - INFO - [输入] 已添加用户消息到会话
-2026-03-12 05:34:44 - insurance_qa - INFO - [输入] 准备执行 st.rerun() (开始处理)
-2026-03-12 05:34:44 - insurance_qa - INFO - [UI] 正在处理中 (ID: 1773264884.5598166): 重疾险和医疗险有什么区别？
-2026-03-12 05:34:44 - insurance_qa - INFO - [处理] 🔒 开始处理查询: 重疾险和医疗险有什么区别？ (ID: 1773264884.5598166)
-2026-03-12 05:34:44 - insurance_qa - INFO - [处理] 准备获取 Agent 链
-2026-03-12 05:34:44 - insurance_qa - INFO - [LLM] 初始化模型: qwen-plus
-2026-03-12 05:34:44 - insurance_qa - INFO - [LLM] 模型初始化成功
-2026-03-12 05:34:44 - insurance_qa - INFO - [Agent链] 初始化完成
-2026-03-12 05:34:44 - insurance_qa - INFO - [处理] Agent 链获取成功
-2026-03-12 05:34:44 - insurance_qa - INFO - [处理] 调用 LLM 处理查询
-2026-03-12 05:34:44 - insurance_qa - INFO - [Agent工厂] 处理查询: 重疾险和医疗险有什么区别？
-2026-03-12 05:34:44 - insurance_qa - INFO - [对话记忆] 加载了 45 轮对话，0 个摘要
-2026-03-12 05:34:44 - insurance_qa - INFO - [协调层] 评估任务: 重疾险和医疗险有什么区别？
-2026-03-12 05:34:44 - insurance_qa - INFO - [协调层] 评估结果: complexity=medium, type=comparison, strategy=deliberative
-2026-03-12 05:34:44 - insurance_qa - INFO - [Agent工厂] 任务评估: {'complexity': 'medium', 'task_type': 'comparison', 'strategy': 'deliberative', 'requires_tools': ['retrieval'], 'estimated_time': '3-10秒'}
-2026-03-12 05:34:44 - insurance_qa - INFO - [深思层] 处理查询: 重疾险和医疗险有什么区别？
-2026-03-12 05:34:44 - insurance_qa - INFO - [深思层] 对比分析 - 识别的产品: ['重疾险', '医疗险']
-2026-03-12 05:34:44 - insurance_qa - INFO - [深思层] 使用 ReactiveAgent 方式生成对比
-2026-03-12 05:34:44 - insurance_qa - INFO - [深思层] 开始检索对比相关信息
-2026-03-12 05:34:44 - insurance_qa - INFO - [检索工具] 查询: 重疾险和医疗险有什么区别？, top_k: 5
-[检索] 查询: 重疾险和医疗险有什么区别？
-[检索] top_k: 5
-[检索] 检索到 5 个相关文档
-2026-03-12 05:34:46 - insurance_qa - INFO - [检索工具] 找到 5 个相关文档
-2026-03-12 05:34:46 - insurance_qa - INFO - [深思层] 检索完成，文档长度: 1334 字符
-2026-03-12 05:34:46 - insurance_qa - INFO - [深思层] 开始调用 LLM 生成对比
-2026-03-12 05:35:22 - insurance_qa - INFO - [深思层] LLM 对比生成完成，耗时: 36.08s，回答长度: 2512 字符
-2026-03-12 05:35:22 - insurance_qa - INFO - [深思层] 处理完成
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 查询处理完成，回答长度: 2512 字符
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 准备添加助手回答到会话...
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 已成功添加助手回答到会话
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 进入 finally 块 (ID: 1773264884.5598166)
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 准备清除 pending_query...
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 已清除 pending_query
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 准备清除 processing...
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 已清除 processing
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 准备清除 processing_id...
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 已清除 processing_id
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 准备清除 processing_query...
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 已清除 processing_query
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 🔓 所有处理状态已清除 (ID: 1773264884.5598166)
-2026-03-12 05:35:22 - insurance_qa - INFO - [处理] 准备执行 st.rerun() 显示结果...
-2026-03-12 05:35:23 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
-2026-03-12 05:35:55 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
-2026-03-12 05:35:55 - insurance_qa - INFO - [输入] 用户输入: 重疾险和失业险有什么区别？
-2026-03-12 05:35:55 - insurance_qa - INFO - [输入] 🔒 已设置处理锁 (ID: 1773264955.4936702)
-2026-03-12 05:35:55 - insurance_qa - INFO - [输入] 📝 已设置 processing_query: '重疾险和失业险有什么区别？'
-2026-03-12 05:35:55 - insurance_qa - INFO - [输入] 已添加用户消息到会话
-2026-03-12 05:35:55 - insurance_qa - INFO - [输入] 准备执行 st.rerun() (开始处理)
-2026-03-12 05:35:55 - insurance_qa - INFO - [UI] 正在处理中 (ID: 1773264955.4936702): 重疾险和失业险有什么区别？
-2026-03-12 05:35:55 - insurance_qa - INFO - [处理] 🔒 开始处理查询: 重疾险和失业险有什么区别？ (ID: 1773264955.4936702)
-2026-03-12 05:35:55 - insurance_qa - INFO - [处理] 准备获取 Agent 链
-2026-03-12 05:35:55 - insurance_qa - INFO - [处理] Agent 链获取成功
-2026-03-12 05:35:55 - insurance_qa - INFO - [处理] 调用 LLM 处理查询
-2026-03-12 05:35:55 - insurance_qa - INFO - [Agent工厂] 处理查询: 重疾险和失业险有什么区别？
-2026-03-12 05:35:55 - insurance_qa - INFO - [协调层] 评估任务: 重疾险和失业险有什么区别？
-2026-03-12 05:35:55 - insurance_qa - INFO - [协调层] 评估结果: complexity=medium, type=comparison, strategy=deliberative
-2026-03-12 05:35:55 - insurance_qa - INFO - [Agent工厂] 任务评估: {'complexity': 'medium', 'task_type': 'comparison', 'strategy': 'deliberative', 'requires_tools': ['retrieval'], 'estimated_time': '3-10秒'}
-2026-03-12 05:35:55 - insurance_qa - INFO - [深思层] 处理查询: 重疾险和失业险有什么区别？
-2026-03-12 05:35:55 - insurance_qa - INFO - [深思层] 对比分析 - 识别的产品: ['重疾险']
-2026-03-12 05:35:55 - insurance_qa - INFO - [深思层] 未识别到具体产品，使用信息查询方式
-2026-03-12 05:35:55 - insurance_qa - INFO - [检索工具] 查询: 重疾险和失业险有什么区别？, top_k: 3
-[检索] 查询: 重疾险和失业险有什么区别？
-[检索] top_k: 3
-[检索] 检索到 3 个相关文档
-2026-03-12 05:35:57 - insurance_qa - INFO - [检索工具] 找到 3 个相关文档
-2026-03-12 05:35:57 - insurance_qa - INFO - [检索工具] 查询: 重疾险和失业险有什么区别？ 相关内容, top_k: 3
-[检索] 查询: 重疾险和失业险有什么区别？ 相关内容
-[检索] top_k: 3
-[检索] 检索到 3 个相关文档
-2026-03-12 05:35:59 - insurance_qa - INFO - [检索工具] 找到 3 个相关文档
-2026-03-12 05:36:01 - insurance_qa - INFO - [UI] 正在处理中 (ID: 1773264955.4936702): 重疾险和失业险有什么区别？
-2026-03-12 05:36:01 - insurance_qa - INFO - [处理] 🔒 开始处理查询: 重疾险和失业险有什么区别？ (ID: 1773264955.4936702)
-2026-03-12 05:36:01 - insurance_qa - INFO - [处理] 准备获取 Agent 链
-2026-03-12 05:36:01 - insurance_qa - INFO - [处理] Agent 链获取成功
-2026-03-12 05:36:01 - insurance_qa - INFO - [处理] 调用 LLM 处理查询
-2026-03-12 05:36:01 - insurance_qa - INFO - [Agent工厂] 处理查询: 重疾险和失业险有什么区别？
-2026-03-12 05:36:01 - insurance_qa - INFO - [协调层] 评估任务: 重疾险和失业险有什么区别？
-2026-03-12 05:36:01 - insurance_qa - INFO - [协调层] 评估结果: complexity=medium, type=comparison, strategy=deliberative
-2026-03-12 05:36:01 - insurance_qa - INFO - [Agent工厂] 任务评估: {'complexity': 'medium', 'task_type': 'comparison', 'strategy': 'deliberative', 'requires_tools': ['retrieval'], 'estimated_time': '3-10秒'}
-2026-03-12 05:36:01 - insurance_qa - INFO - [深思层] 处理查询: 重疾险和失业险有什么区别？
-2026-03-12 05:36:01 - insurance_qa - INFO - [深思层] 对比分析 - 识别的产品: ['重疾险']
-2026-03-12 05:36:01 - insurance_qa - INFO - [深思层] 未识别到具体产品，使用信息查询方式
-2026-03-12 05:36:01 - insurance_qa - INFO - [检索工具] 查询: 重疾险和失业险有什么区别？, top_k: 3
-[检索] 查询: 重疾险和失业险有什么区别？
-[检索] top_k: 3
-[检索] 检索到 3 个相关文档
-2026-03-12 05:36:03 - insurance_qa - INFO - [检索工具] 找到 3 个相关文档
-2026-03-12 05:36:03 - insurance_qa - INFO - [检索工具] 查询: 重疾险和失业险有什么区别？ 相关内容, top_k: 3
-[检索] 查询: 重疾险和失业险有什么区别？ 相关内容
-[检索] top_k: 3
-[检索] 检索到 3 个相关文档
-2026-03-12 05:36:05 - insurance_qa - INFO - [检索工具] 找到 3 个相关文档
-2026-03-12 05:36:37 - insurance_qa - INFO - [深思层] 处理完成
-2026-03-12 05:36:37 - insurance_qa - INFO - [处理] 查询处理完成，回答长度: 2509 字符
-2026-03-12 05:36:37 - insurance_qa - INFO - [处理] 准备添加助手回答到会话...
-2026-03-12 05:36:37 - insurance_qa - INFO - [处理] 进入 finally 块 (ID: 1773264955.4936702)
-2026-03-12 05:36:37 - insurance_qa - INFO - [处理] 准备清除 pending_query...
-2026-03-12 05:36:39 - insurance_qa - INFO - [深思层] 处理完成
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 查询处理完成，回答长度: 2224 字符
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 准备添加助手回答到会话...
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 已成功添加助手回答到会话
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 进入 finally 块 (ID: 1773264955.4936702)
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 准备清除 pending_query...
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 已清除 pending_query
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 准备清除 processing...
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 已清除 processing
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 准备清除 processing_id...
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 已清除 processing_id
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 准备清除 processing_query...
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 已清除 processing_query
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 🔓 所有处理状态已清除 (ID: 1773264955.4936702)
-2026-03-12 05:36:39 - insurance_qa - INFO - [处理] 准备执行 st.rerun() 显示结果...
-2026-03-12 05:36:39 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
+2026-03-12 21:48:46 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
+2026-03-12 21:49:03 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
+2026-03-12 21:49:03 - insurance_qa - INFO - [输入] 用户输入: 什么是雇主责任险？
+2026-03-12 21:49:03 - insurance_qa - INFO - [输入] 🔒 已设置处理锁 (ID: 1773323343.0457356)
+2026-03-12 21:49:03 - insurance_qa - INFO - [输入] 📝 已设置 processing_query: '什么是雇主责任险？'
+2026-03-12 21:49:03 - insurance_qa - INFO - [输入] 已添加用户消息到会话
+2026-03-12 21:49:03 - insurance_qa - INFO - [输入] 准备执行 st.rerun() (开始处理)
+2026-03-12 21:49:07 - insurance_qa - INFO - [UI] 正在处理中 (ID: 1773323343.0457356): 什么是雇主责任险？
+2026-03-12 21:49:07 - insurance_qa - INFO - [处理] 🔒 开始处理查询: 什么是雇主责任险？ (ID: 1773323343.0457356)
+2026-03-12 21:49:07 - insurance_qa - INFO - [处理] 准备调用FastAPI后端
+2026-03-12 21:49:07 - insurance_qa - INFO - [处理] API客户端获取成功
+2026-03-12 21:49:07 - insurance_qa - INFO - [处理] 调用API处理查询
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] API查询处理完成
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 响应长度: 233 字符
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 处理模式: reactive
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 查询类型:
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 准备添加助手回答到会话...
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 已成功添加助手回答到会话
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 进入 finally 块 (ID: 1773323343.0457356)
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 准备清除 pending_query...
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 已清除 pending_query
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 准备清除 processing...
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 已清除 processing
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 准备清除 processing_id...
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 已清除 processing_id
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 准备清除 processing_query...
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 已清除 processing_query
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 🔓 所有处理状态已清除 (ID: 1773323343.0457356)
+2026-03-12 21:49:43 - insurance_qa - INFO - [处理] 准备执行 st.rerun() 显示结果...
+2026-03-12 21:49:47 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
+2026-03-12 21:51:08 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入
+2026-03-12 21:51:08 - insurance_qa - INFO - [输入] 用户输入: 请对比雇主责任险和意外险
+2026-03-12 21:51:08 - insurance_qa - INFO - [输入] 🔒 已设置处理锁 (ID: 1773323468.2710319)
+2026-03-12 21:51:08 - insurance_qa - INFO - [输入] 📝 已设置 processing_query: '请对比雇主责任险和意外险'
+2026-03-12 21:51:08 - insurance_qa - INFO - [输入] 已添加用户消息到会话
+2026-03-12 21:51:08 - insurance_qa - INFO - [输入] 准备执行 st.rerun() (开始处理)
+2026-03-12 21:51:12 - insurance_qa - INFO - [UI] 正在处理中 (ID: 1773323468.2710319): 请对比雇主责任险和意外险
+2026-03-12 21:51:12 - insurance_qa - INFO - [处理] 🔒 开始处理查询: 请对比雇主责任险和意外险 (ID: 1773323468.2710319)
+2026-03-12 21:51:12 - insurance_qa - INFO - [处理] 准备调用FastAPI后端
+2026-03-12 21:51:12 - insurance_qa - INFO - [处理] API客户端获取成功
+2026-03-12 21:51:12 - insurance_qa - INFO - [处理] 调用API处理查询
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] API查询处理完成
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 响应长度: 2996 字符
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 处理模式: deliberative
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 查询类型:
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 准备添加助手回答到会话...
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 已成功添加助手回答到会话
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 进入 finally 块 (ID: 1773323468.2710319)
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 准备清除 pending_query...
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 已清除 pending_query
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 准备清除 processing...
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 已清除 processing
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 准备清除 processing_id...
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 已清除 processing_id
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 准备清除 processing_query...
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 已清除 processing_query
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 🔓 所有处理状态已清除 (ID: 1773323468.2710319)
+2026-03-12 21:53:12 - insurance_qa - INFO - [处理] 准备执行 st.rerun() 显示结果...
+2026-03-12 21:53:16 - insurance_qa - INFO - [UI] 无 pending_query，等待用户输入

@@ -22,6 +22,12 @@ class InsuranceQAState(TypedDict):
     conversation_history: List[Dict]    # 对话历史
 
     # ============================================================
+    # 记忆压缩（优化）
+    # ============================================================
+    compressed_summary: Optional[str]           # 压缩后的对话摘要
+    compressed_recent_turns: Optional[List[Dict]]  # 压缩后的最近对话
+
+    # ============================================================
     # 协调层输出
     # ============================================================
     query_type: Optional[Literal[
@@ -80,6 +86,10 @@ def create_initial_state(
         "user_query": user_query,
         "session_id": session_id,
         "conversation_history": conversation_history,
+
+        # 记忆压缩（初始化为None）
+        "compressed_summary": None,
+        "compressed_recent_turns": None,
 
         # 协调层输出（初始化为None）
         "query_type": None,
